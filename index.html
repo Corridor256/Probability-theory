@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Theory — Cheat Sheets</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e9f0;
+    --muted: #8b8d9a;
+    --accent: #7c9ef8;
+    --accent2: #f0a05a;
+    --accent3: #6de8b0;
+    --accent4: #f07070;
+    --warn-bg: rgba(240,160,90,0.1);
+    --warn-border: rgba(240,160,90,0.4);
+    --info-bg: rgba(124,158,248,0.1);
+    --info-border: rgba(124,158,248,0.35);
+    --ok-bg: rgba(109,232,176,0.1);
+    --ok-border: rgba(109,232,176,0.35);
+    --danger-bg: rgba(240,112,112,0.1);
+    --danger-border: rgba(240,112,112,0.35);
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'Outfit', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header h1 {
+    font-family: var(--serif);
+    font-size: 26px;
+    color: var(--text);
+    font-weight: 400;
+    letter-spacing: -0.3px;
+  }
+  .header h1 em { color: var(--accent); font-style: italic; }
+  .badge {
+    font-size: 11px;
+    font-family: var(--mono);
+    background: var(--ok-bg);
+    color: var(--accent3);
+    border: 1px solid var(--ok-border);
+    padding: 2px 9px;
+    border-radius: 20px;
+    letter-spacing: .04em;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; min-height: calc(100vh - 80px); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 0 8px 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all .15s;
+    user-select: none;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active {
+    background: rgba(124,158,248,0.12);
+    color: var(--accent);
+    border-color: rgba(124,158,248,0.25);
+    font-weight: 500;
+  }
+  .nav-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    font-size: 10px;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .nav-item.active .nav-num { background: rgba(124,158,248,0.2); color: var(--accent); }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── Content ── */
+  .content {
+    flex: 1;
+    padding: 28px 32px;
+    max-width: 900px;
+    overflow-y: auto;
+  }
+  .panel { display: none; animation: fadeIn .2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2 span { color: var(--accent); font-style: italic; }
+
+  h3 {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin: 20px 0 8px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content { padding: 16px; }
+  }
+
+  /* ── Formula blocks ── */
+  .formula {
+    background: #0a0b0e;
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin: 7px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #c8d8ff;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ── Callouts ── */
+  .warn {
+    border-left: 3px solid var(--accent2);
+    background: var(--warn-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #f0c080;
+  }
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--info-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #a8c0ff;
+  }
+  .check {
+    border-left: 3px solid var(--accent3);
+    background: var(--ok-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #8edfb0;
+  }
+  .danger {
+    border-left: 3px solid var(--accent4);
+    background: var(--danger-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #f09090;
+  }
+
+  /* ── Tables ── */
+  .tbl-wrap { overflow-x: auto; margin: 8px 0; border-radius: var(--radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 500;
+    font-size: 11px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    background: var(--surface2);
+    color: var(--muted);
+    border-bottom: 1px solid var(--border2);
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td strong { color: var(--accent); font-weight: 500; }
+
+  p { font-size: 13px; margin: 5px 0; }
+  ul { padding-left: 18px; font-size: 13px; }
+  li { margin: 4px 0; }
+  strong { font-weight: 600; }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin: 2px 3px 2px 0;
+  }
+  .tag-blue { background: var(--info-bg); color: var(--accent); border: 1px solid var(--info-border); }
+  .tag-green { background: var(--ok-bg); color: var(--accent3); border: 1px solid var(--ok-border); }
+  .tag-amber { background: var(--warn-bg); color: var(--accent2); border: 1px solid var(--warn-border); }
+  .tag-red { background: var(--danger-bg); color: var(--accent4); border: 1px solid var(--danger-border); }
+
+  /* ── Mobile tab fallback ── */
+  .mobile-tabs {
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .mobile-tab {
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .mobile-tab.active { background: rgba(124,158,248,0.15); color: var(--accent); border-color: rgba(124,158,248,0.35); }
+  @media (max-width: 680px) { .mobile-tabs { display: flex; } }
+
+  /* ── Assignment section headers ── */
+  .assign-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .assign-group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .assign-group-header:hover { background: rgba(255,255,255,0.04); }
+  .assign-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(124,158,248,0.15);
+    border: 1px solid rgba(124,158,248,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .assign-title { font-size: 14px; font-weight: 500; flex: 1; }
+  .assign-toggle { color: var(--muted); font-size: 14px; transition: transform .2s; }
+  .assign-body { padding: 14px 16px; }
+  .assign-group.collapsed .assign-body { display: none; }
+  .assign-group.collapsed .assign-toggle { transform: rotate(-90deg); }
+  nav .nav-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="nav-bar">
+      <img src="logo.png" alt="university logo" width="100" height="100">
+      <h3>Welcome to the SMT 222 Test Preparation site</h3>
+      <h2>Designed and developed by Kavuma Rodgers</h2>
+    </div>
+  </nav>
+
+<div class="header">
+  <h1>Probability Theory — <em>Cheat Sheets</em></h1>
+  <span class="badge">offline-ready</span>
+  <span class="badge" style="color:var(--accent2);border-color:var(--warn-border);background:var(--warn-bg)">exam prep</span>
+</div>
+
+<div class="mobile-tabs" id="mobileTabs"></div>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="sidebar-label">Topics</div>
+    <div class="nav-item active" onclick="show('sp',0)"><span class="nav-num">1</span> Probability Space</div>
+    <div class="nav-item" onclick="show('rv',1)"><span class="nav-num">2</span> Random Variables</div>
+    <div class="nav-item" onclick="show('disc',2)"><span class="nav-num">3</span> Discrete Dists</div>
+    <div class="nav-item" onclick="show('cts',3)"><span class="nav-num">4</span> Continuous Dists</div>
+    <div class="nav-item" onclick="show('ev',4)"><span class="nav-num">5</span> Expectation &amp; Var</div>
+    <div class="nav-item" onclick="show('mom',5)"><span class="nav-num">6</span> Moments &amp; MGF</div>
+    <div class="nav-item" onclick="show('pgf',6)"><span class="nav-num">7</span> PGF</div>
+    <div class="nav-item" onclick="show('joint',7)"><span class="nav-num">8</span> Joint Distributions</div>
+    <div class="nav-item" onclick="show('cov',8)"><span class="nav-num">9</span> Covariance &amp; Corr</div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="show('assign',9)" style="color:var(--accent2)"><span class="nav-num" style="background:var(--warn-bg);color:var(--accent2)">✎</span> Assignment Answers</div>
+  </nav>
+
+  <main class="content">
+
+    <!-- ═══════════════════════════════ 1. PROBABILITY SPACE ═══════════════════════════════ -->
+    <div id="sp" class="panel active">
+      <h2>Probability <span>Space &amp; Events</span></h2>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Core Definitions</h3>
+          <p><strong>Sample space Ω</strong> — set of all possible outcomes of an experiment</p>
+          <p><strong>Event A</strong> — any subset A ⊆ Ω</p>
+          <p><strong>Probability P</strong> — a measure assigning numbers in [0,1] to events</p>
+        </div>
+        <div class="card">
+          <h3>Axioms of Probability (Kolmogorov)</h3>
+          <p>1. P(A) ≥ 0 for all events A</p>
+          <p>2. P(Ω) = 1</p>
+          <p>3. A₁, A₂, … disjoint → P(∪ Aᵢ) = Σ P(Aᵢ)</p>
+        </div>
+      </div>
+
+      <h3>Set Operations</h3>
+      <div class="grid3">
+        <div class="card"><strong>Union A ∪ B</strong><div class="formula">x ∈ A or x ∈ B</div></div>
+        <div class="card"><strong>Intersection A ∩ B</strong><div class="formula">x ∈ A and x ∈ B</div></div>
+        <div class="card"><strong>Complement Aᶜ</strong><div class="formula">{x ∈ Ω : x ∉ A}</div></div>
+      </div>
+
+      <h3>Key Probability Rules</h3>
+      <div class="card">
+        <div class="formula">P(Aᶜ) = 1 − P(A)</div>
+        <div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>
+        <div class="formula">P(A ∪ B ∪ C) = P(A)+P(B)+P(C) − P(A∩B) − P(A∩C) − P(B∩C) + P(A∩B∩C)</div>
+        <div class="formula">P(∅) = 0    |    P(A) ≤ 1</div>
+      </div>
+
+      <h3>Conditional Probability</h3>
+      <div class="card">
+        <div class="formula">P(A|B) = P(A ∩ B) / P(B),    P(B) > 0</div>
+        <div class="warn">⚠ Always write P(A|B) with a vertical bar — not P(A/B)</div>
+        <div class="formula">P(A ∩ B) = P(A|B)·P(B) = P(B|A)·P(A)    [Multiplication rule]</div>
+      </div>
+
+      <h3>Independence</h3>
+      <div class="card">
+        <p><strong>Definition:</strong> A and B are independent iff:</p>
+        <div class="formula">P(A ∩ B) = P(A) · P(B)</div>
+        <div class="check">✓ Always prove independence by showing the multiplication test — showing P(A|B) = P(A) alone is incomplete and loses marks</div>
+        <p><strong>For three events A₁, A₂, A₃ independent, show ALL four conditions:</strong></p>
+        <div class="formula">P(A₁∩A₂) = P(A₁)P(A₂)
+P(A₁∩A₃) = P(A₁)P(A₃)
+P(A₂∩A₃) = P(A₂)P(A₃)
+P(A₁∩A₂∩A₃) = P(A₁)P(A₂)P(A₃)</div>
+      </div>
+
+      <h3>Bayes' Theorem &amp; Total Probability</h3>
+      <div class="card">
+        <div class="formula">P(A) = Σⱼ P(A|Bⱼ)·P(Bⱼ)                  [Law of Total Probability]</div>
+        <div class="formula">P(Bⱼ|A) = P(A|Bⱼ)·P(Bⱼ) / Σₖ P(A|Bₖ)·P(Bₖ)  [Bayes' Theorem]</div>
+      </div>
+
+      <h3>Worked Example — Independence (Trial Q1)</h3>
+      <div class="card">
+        <p>Die tossed once. A = even = {2,4,6},  B = multiple of 3 = {3,6}</p>
+        <p>P(A) = 3/6 = 1/2,  P(B) = 2/6 = 1/3,  A∩B = {6},  P(A∩B) = 1/6</p>
+        <div class="formula">P(A)·P(B) = (1/2)(1/3) = 1/6 = P(A∩B)  ✓  → A and B are independent</div>
+      </div>
+
+      <h3>Trial Q3 — Finding P(Ā ∩ B̄)</h3>
+      <div class="card">
+        <p>P(A) = 1/3, P(B) = 1/5, P(A|B) + P(B|A) = 2/3</p>
+        <p>Let x = P(A∩B). Then P(A|B) = x/P(B) = 5x, P(B|A) = x/P(A) = 3x</p>
+        <div class="formula">5x + 3x = 2/3  →  x = 1/12  →  P(A∩B) = 1/12</div>
+        <div class="formula">P(A∪B) = 1/3 + 1/5 − 1/12 = 20/60 + 12/60 − 5/60 = 27/60 = 9/20</div>
+        <div class="formula">P(Ā∩B̄) = P((A∪B)ᶜ) = 1 − 9/20 = 11/20</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 2. RANDOM VARIABLES ═══════════════════════════════ -->
+    <div id="rv" class="panel">
+      <h2>Random <span>Variables</span></h2>
+
+      <div class="card">
+        <p>A <strong>random variable X</strong> is a function X: Ω → ℝ assigning a real number to each outcome.</p>
+        <div class="formula">P(X ∈ A) = P({ω : X(ω) ∈ A})</div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Discrete RV</h3>
+          <p>Takes countable values (finite or countably infinite integers).</p>
+          <p>Examples: die score, coin heads, surgery successes</p>
+          <span class="tag tag-blue">PMF: f(x) = P(X = x)</span>
+        </div>
+        <div class="card">
+          <h3>Continuous RV</h3>
+          <p>Takes uncountably many values (interval of ℝ).</p>
+          <p>Examples: height, temperature, time, mass</p>
+          <span class="tag tag-green">PDF: f(x), a density function</span>
+        </div>
+      </div>
+
+      <h3>PMF Conditions &amp; Probability Formulas (Discrete)</h3>
+      <div class="card">
+        <div class="formula">f(x) ≥ 0  for all x    AND    Σ f(x) = 1</div>
+        <div class="formula">P(a ≤ X ≤ b) = Σₓ₌ₐᵇ f(x)</div>
+        <div class="formula">P(a ≤ X < b)  = Σₓ₌ₐᵇ⁻¹ f(x)</div>
+        <div class="formula">P(a < X ≤ b)  = Σₓ₌ₐ₊₁ᵇ f(x)</div>
+        <div class="formula">P(a < X < b)  = Σₓ₌ₐ₊₁ᵇ⁻¹ f(x)</div>
+      </div>
+
+      <h3>CDF — Discrete</h3>
+      <div class="card">
+        <div class="formula">F(x) = P(X ≤ x) = Σₜ≤ₓ f(t)</div>
+        <div class="warn">⚠ Range formula: P(a ≤ X ≤ b) = F(b) − F(a−1)   NOT F(b) − F(a)</div>
+        <p>Properties: 0 ≤ F(x) ≤ 1 · non-decreasing · step function</p>
+        <p>If F(x) = 1, then x ≥ max value. If F(x) = 0, then x &lt; min value.</p>
+      </div>
+
+      <h3>Three Coins Example — PMF &amp; CDF</h3>
+      <div class="card">
+        <p>X = number of heads in 3 fair coin tosses.</p>
+        <div class="tbl-wrap"><table>
+          <tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
+          <tr><td>P(X=x)</td><td>1/8</td><td>3/8</td><td>3/8</td><td>1/8</td></tr>
+          <tr><td>F(x)</td><td>1/8</td><td>4/8</td><td>7/8</td><td>1</td></tr>
+        </table></div>
+        <p>e.g. P(1 ≤ X ≤ 2) = F(2) − F(0) = 7/8 − 1/8 = <strong>3/4</strong></p>
+      </div>
+
+      <h3>PDF Conditions &amp; Formulas (Continuous)</h3>
+      <div class="card">
+        <div class="formula">f(x) ≥ 0    AND    ∫₋∞^∞ f(x) dx = 1</div>
+        <div class="formula">P(a ≤ X ≤ b) = ∫ₐᵇ f(x) dx</div>
+        <div class="formula">P(X = a) = 0    (single point has zero probability for continuous RV)</div>
+        <div class="formula">F(x) = ∫₋∞ˣ f(t) dt    and    f(x) = d/dx F(x)</div>
+        <div class="formula">P(a ≤ X ≤ b) = F(b) − F(a)    [continuous — no −1 adjustment needed]</div>
+        <div class="note">For continuous RV: P(a ≤ X ≤ b) = P(a &lt; X &lt; b) = P(a &lt; X ≤ b) etc. — endpoints don't matter</div>
+      </div>
+
+      <h3>Finding k in a PDF (standard exam task)</h3>
+      <div class="card">
+        <p>Given f(x) = kx, 0 ≤ x ≤ 4, zero otherwise. Find k:</p>
+        <div class="formula">∫₀⁴ kx dx = 1  →  k[x²/2]₀⁴ = 1  →  k·8 = 1  →  k = 1/8</div>
+        <p>Then P(1 ≤ X ≤ 2) = ∫₁² (x/8)dx = [x²/16]₁² = 4/16 − 1/16 = 3/16</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 3. DISCRETE DISTRIBUTIONS ═══════════════════════════════ -->
+    <div id="disc" class="panel">
+      <h2>Discrete <span>Distributions</span></h2>
+
+      <div class="tbl-wrap"><table>
+        <tr><th>Distribution</th><th>PMF f(x)</th><th>E(X)</th><th>Var(X)</th><th>Support</th></tr>
+        <tr><td><strong>Bernoulli(p)</strong></td><td>pˣ(1−p)^(1−x)</td><td>p</td><td>p(1−p) = pq</td><td>x = 0, 1</td></tr>
+        <tr><td><strong>Binomial(n,p)</strong></td><td>C(n,x) pˣ qⁿ⁻ˣ</td><td>np</td><td>npq</td><td>x = 0,…,n</td></tr>
+        <tr><td><strong>Poisson(λ)</strong></td><td>λˣ e⁻λ / x!</td><td>λ</td><td>λ</td><td>x = 0,1,2,…</td></tr>
+        <tr><td><strong>Geometric(p)</strong></td><td>p qˣ</td><td>q/p</td><td>q/p²</td><td>x = 0,1,2,…</td></tr>
+        <tr><td><strong>Neg. Binomial(r,p)</strong></td><td>C(x−1,r−1) pʳ qˣ⁻ʳ</td><td>r/p</td><td>rq/p²</td><td>x = r, r+1,…</td></tr>
+        <tr><td><strong>Hypergeometric</strong></td><td>C(K,x)C(N−K,n−x)/C(N,n)</td><td>nK/N</td><td>—</td><td>x = 0,…,min(n,K)</td></tr>
+      </table></div>
+
+      <div class="note">q = 1 − p throughout. Poisson is special: mean = variance = λ.</div>
+
+      <h3>Checking if f(x) is a Valid PMF</h3>
+      <div class="card">
+        <p>Step 1: verify f(x) ≥ 0 for every x in the support</p>
+        <p>Step 2: sum all f(x) = 1</p>
+        <p><strong>Example:</strong> f(x) = (x+2)/25, x = 1,2,3,4,5</p>
+        <p>Sum = (3+4+5+6+7)/25 = 25/25 = 1 ✓,  all values positive ✓ → valid PMF</p>
+        <p><strong>Counter-example:</strong> f(x) = (x−2)/25, x = 0,1,2,3,4,5</p>
+        <p>f(0) = −2/25 &lt; 0 ✗ → NOT a valid PMF</p>
+      </div>
+
+      <h3>Binomial vs Poisson — when to use each</h3>
+      <div class="grid2">
+        <div class="card">
+          <strong style="color:var(--accent)">Binomial(n,p)</strong>
+          <ul>
+            <li>Fixed number of trials n</li>
+            <li>Each trial: success (p) or failure (q)</li>
+            <li>Trials are independent</li>
+            <li>Count number of successes X</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong style="color:var(--accent2)">Poisson(λ)</strong>
+          <ul>
+            <li>Count events in a fixed interval</li>
+            <li>λ = rate (events per unit time/area)</li>
+            <li>Events occur independently</li>
+            <li>Approximates Bin(n,p) when n large, p small, λ = np</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Binomial E(X) = np — derivation sketch</h3>
+      <div class="card">
+        <div class="formula">E(X) = Σₓ₌₀ⁿ x · C(n,x) pˣ qⁿ⁻ˣ
+     = np · Σₓ₌₁ⁿ C(n−1, x−1) p^(x−1) q^(n−x)   [factor out np, reindex]
+     = np · Σᵣ₌₀ⁿ⁻¹ C(n−1, r) pʳ q^(n−1−r)
+     = np · (p+q)^(n−1) = np</div>
+      </div>
+
+      <h3>Var(Binomial) = npq — using the X(X−1) trick</h3>
+      <div class="card">
+        <div class="formula">X² = X(X−1) + X  →  E(X²) = E[X(X−1)] + E(X)
+E[X(X−1)] = n(n−1)p²    →    E(X²) = n(n−1)p² + np
+Var(X) = E(X²) − [E(X)]² = n(n−1)p² + np − n²p² = np(1−p) = npq  ✓</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 4. CONTINUOUS DISTRIBUTIONS ═══════════════════════════════ -->
+    <div id="cts" class="panel">
+      <h2>Continuous <span>Distributions</span></h2>
+
+      <div class="tbl-wrap"><table>
+        <tr><th>Distribution</th><th>PDF f(x)</th><th>E(X)</th><th>Var(X)</th><th>Support</th></tr>
+        <tr><td><strong>Uniform U(a,b)</strong></td><td>1/(b−a)</td><td>(a+b)/2</td><td>(b−a)²/12</td><td>[a, b]</td></tr>
+        <tr><td><strong>Exponential(θ)</strong></td><td>θ e^(−θx)</td><td>1/θ</td><td>1/θ²</td><td>x &gt; 0</td></tr>
+        <tr><td><strong>Normal N(μ,σ²)</strong></td><td>(1/σ√2π) e^(−(x−μ)²/2σ²)</td><td>μ</td><td>σ²</td><td>ℝ</td></tr>
+        <tr><td><strong>Standard Normal N(0,1)</strong></td><td>(1/√2π) e^(−z²/2)</td><td>0</td><td>1</td><td>ℝ</td></tr>
+        <tr><td><strong>Gamma(α,β)</strong></td><td>x^(α−1) e^(−x/β) / (βᵅ Γ(α))</td><td>αβ</td><td>αβ²</td><td>x &gt; 0</td></tr>
+        <tr><td><strong>Chi-squared χ²(n)</strong></td><td>Gamma(α=n/2, β=2)</td><td>n</td><td>2n</td><td>x &gt; 0</td></tr>
+        <tr><td><strong>Beta(α,β)</strong></td><td>x^(α−1)(1−x)^(β−1) / B(α,β)</td><td>α/(α+β)</td><td>αβ/[(α+β)²(α+β+1)]</td><td>[0,1]</td></tr>
+      </table></div>
+
+      <h3>Gamma Function — Essential Facts</h3>
+      <div class="card">
+        <div class="formula">Γ(n) = (n−1)!    for positive integers n
+Γ(1/2) = √π
+Γ(α+1) = α · Γ(α)    [recursion property]
+Γ(1) = 1,  Γ(2) = 1,  Γ(3) = 2,  Γ(4) = 6, ...</div>
+      </div>
+
+      <h3>Standardising Normal RVs</h3>
+      <div class="card">
+        <div class="formula">If X ~ N(μ,σ²), then Z = (X−μ)/σ ~ N(0,1)</div>
+        <div class="formula">P(a ≤ X ≤ b) = Φ((b−μ)/σ) − Φ((a−μ)/σ)</div>
+        <p>where Φ is the standard normal CDF (read from tables)</p>
+      </div>
+
+      <h3>Chi-squared from Standard Normal</h3>
+      <div class="card">
+        <p>If Z ~ N(0,1), then Z² ~ χ²(1)</p>
+        <p>If Z₁,…,Zₙ are iid N(0,1), then Z₁² + … + Zₙ² ~ χ²(n)</p>
+        <div class="formula">χ²(n) PDF: f(x) = x^(n/2−1) e^(−x/2) / (2^(n/2) Γ(n/2)),  x > 0</div>
+      </div>
+
+      <h3>Finding k in a PDF — General Strategy</h3>
+      <div class="card">
+        <p>Given f(x) = cx² for 1 ≤ x ≤ 2, zero elsewhere:</p>
+        <div class="formula">∫₁² cx² dx = 1  →  c[x³/3]₁² = 1  →  c(8/3 − 1/3) = 1  →  7c/3 = 1  →  c = 3/7</div>
+        <p>CDF: F(x) = ∫₁ˣ (3/7)t² dt = (3/7)[t³/3]₁ˣ = (x³−1)/7  for 1 ≤ x ≤ 2</p>
+        <p>Then P(1.5 ≤ X ≤ 2) = F(2) − F(1.5) = 1 − (1.5³−1)/7 = 1 − (3.375−1)/7 = 1 − 2.375/7 ≈ 0.661</p>
+      </div>
+
+      <h3>Exponential E(X) — integration by parts</h3>
+      <div class="card">
+        <div class="formula">E(X) = ∫₀^∞ x·θe^(−θx) dx
+     = θ [−xe^(−θx)/θ]₀^∞ + ∫₀^∞ e^(−θx)/θ dx    [parts: u=x, dv=e^(−θx)dx]
+     = 0 + [−e^(−θx)/θ²]₀^∞
+     = 0 − (−1/θ²) = 1/θ  ✓</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 5. EXPECTATION & VARIANCE ═══════════════════════════════ -->
+    <div id="ev" class="panel">
+      <h2>Expectation <span>&amp; Variance</span></h2>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Expectation</h3>
+          <div class="formula">E(X) = Σ x·f(x)         [discrete]
+E(X) = ∫ x·f(x) dx      [continuous]</div>
+          <div class="formula">E(aX + b) = aE(X) + b</div>
+          <div class="formula">E(X + Y) = E(X) + E(Y)</div>
+          <div class="formula">E(g(X)) = Σ g(x)·f(x)   [LOTUS]</div>
+          <div class="formula">E(XY) = E(X)·E(Y)   iff X,Y independent</div>
+        </div>
+        <div class="card">
+          <h3>Variance</h3>
+          <div class="formula">Var(X) = E[(X−μ)²]
+       = E(X²) − [E(X)]²</div>
+          <div class="formula">Var(aX + b) = a²·Var(X)</div>
+          <div class="warn">b shifts the mean but does NOT affect variance</div>
+          <div class="formula">Var(X+Y) = Var(X) + Var(Y) + 2Cov(X,Y)
+         = Var(X) + Var(Y)   if X,Y independent</div>
+          <div class="formula">SD(X) = √Var(X)</div>
+        </div>
+      </div>
+
+      <h3>First-principles E(X) derivations</h3>
+      <div class="card">
+        <p><strong>Poisson(λ):</strong></p>
+        <div class="formula">E(X) = Σ x·λˣe⁻λ/x! = λe⁻λ · Σ_{x=1}^∞ λ^(x−1)/(x−1)!
+     = λe⁻λ · e^λ = λ  ✓</div>
+        <p><strong>Binomial(n,p):</strong></p>
+        <div class="formula">E(X) = Σ x·C(n,x)pˣqⁿ⁻ˣ = np·Σ C(n−1,x−1)p^(x−1)q^(n−x)
+     = np·(p+q)^(n−1) = np  ✓</div>
+        <p><strong>Exponential(θ):</strong></p>
+        <div class="formula">E(X) = ∫₀^∞ x·θe^(−θx) dx = 1/θ  (by parts — see Continuous tab)</div>
+      </div>
+
+      <h3>Conditional Expectation</h3>
+      <div class="card">
+        <div class="formula">E(Y|x) = Σ y·f(y|x)       [discrete]
+E(Y|x) = ∫ y·f(y|x) dy  [continuous]</div>
+        <div class="formula">E[E(Y|X)] = E(Y)    [Law of Iterated Expectations / Tower property]</div>
+        <div class="note">E(Y|X) is a RANDOM VARIABLE (a function of X). E(Y|x) is a number (x is fixed).</div>
+      </div>
+
+      <h3>Conditional Variance</h3>
+      <div class="card">
+        <div class="formula">Var(Y|x) = E(Y²|x) − [E(Y|x)]²</div>
+        <div class="formula">Var(Y) = E[Var(Y|X)] + Var[E(Y|X)]    [Eve's Law / Variance Decomposition]</div>
+      </div>
+
+      <h3>Exam technique — E(XY) via conditioning</h3>
+      <div class="card">
+        <p>If E(Y|X) = aX + b, find E(XY):</p>
+        <div class="formula">E(XY) = E[E(XY|X)] = E[X·E(Y|X)] = E[X(aX+b)]
+       = E[aX² + bX] = aE(X²) + bE(X)</div>
+        <div class="check">Key step: X is treated as a constant inside E(·|X), so it factors out</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 6. MOMENTS & MGF ═══════════════════════════════ -->
+    <div id="mom" class="panel">
+      <h2>Moments <span>&amp; MGF</span></h2>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Moments</h3>
+          <div class="formula">kth moment:          aₖ = E(Xᵏ)
+kth central moment:  E[(X−μ)ᵏ]</div>
+          <p>1st moment = mean = E(X)</p>
+          <p>2nd central moment = Var(X)</p>
+          <p>1st central moment = 0 (always!)</p>
+          <div class="formula">Proof: E[X−μ] = E(X) − μ = 0</div>
+        </div>
+        <div class="card">
+          <h3>MGF Definition</h3>
+          <div class="formula">Mₓ(t) = E(eᵗˣ)</div>
+          <p>Exists if the expectation is finite near t = 0</p>
+          <div class="formula">Mₓ(0) = 1    (always)
+Mₓ'(0) = E(X)
+Mₓ''(0) = E(X²)
+Mₓ^(n)(0) = E(Xⁿ)</div>
+          <div class="formula">Var(X) = Mₓ''(0) − [Mₓ'(0)]²</div>
+        </div>
+      </div>
+
+      <h3>MGF of Common Distributions</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Distribution</th><th>MGF Mₓ(t)</th><th>E(X)</th><th>Var(X)</th></tr>
+        <tr><td><strong>Bernoulli(p)</strong></td><td>q + peᵗ</td><td>p</td><td>pq</td></tr>
+        <tr><td><strong>Binomial(n,p)</strong></td><td>(peᵗ + q)ⁿ</td><td>np</td><td>npq</td></tr>
+        <tr><td><strong>Poisson(λ)</strong></td><td>e^(λ(eᵗ−1))</td><td>λ</td><td>λ</td></tr>
+        <tr><td><strong>Geometric(p)</strong></td><td>p/(1−qeᵗ), qeᵗ &lt; 1</td><td>q/p</td><td>q/p²</td></tr>
+        <tr><td><strong>Exponential(θ)</strong></td><td>θ/(θ−t),  t &lt; θ</td><td>1/θ</td><td>1/θ²</td></tr>
+        <tr><td><strong>Normal N(μ,σ²)</strong></td><td>e^(μt + σ²t²/2)</td><td>μ</td><td>σ²</td></tr>
+        <tr><td><strong>Uniform U(a,b)</strong></td><td>(eᵗᵇ − eᵗᵃ) / ((b−a)t)</td><td>(a+b)/2</td><td>(b−a)²/12</td></tr>
+        <tr><td><strong>Gamma(α,β)</strong></td><td>(1−βt)⁻ᵅ,  t &lt; 1/β</td><td>αβ</td><td>αβ²</td></tr>
+        <tr><td><strong>Chi-squared χ²(n)</strong></td><td>(1−2t)^(−n/2)</td><td>n</td><td>2n</td></tr>
+      </table></div>
+
+      <h3>Key MGF Properties</h3>
+      <div class="card">
+        <div class="formula">If Y = aX + b:           Mᵧ(t) = eᵇᵗ · Mₓ(at)</div>
+        <div class="formula">If X,Y independent, Z=X+Y:   M_Z(t) = Mₓ(t) · Mᵧ(t)</div>
+        <div class="note">MGF uniqueness: if Mₓ(t) = Mᵧ(t) near 0, then X and Y have the same distribution</div>
+      </div>
+
+      <h3>Identifying a distribution from its MGF (exam trick)</h3>
+      <div class="card">
+        <p><strong>Example 1:</strong> Mₓ(t) = (1−2t)⁻⁸</p>
+        <p>Match to Gamma form (1−βt)⁻ᵅ → β = 2, α = 8 → X ~ Gamma(8,2)</p>
+        <div class="formula">E(X) = αβ = 16,  SD(X) = √(αβ²) = √32 = 4√2</div>
+        <p><strong>Example 2:</strong> Mₓ(t) = e^(3t + 8t²)</p>
+        <p>Match to Normal form e^(μt + σ²t²/2) → μ = 3, σ²/2 = 8 → σ² = 16</p>
+        <div class="formula">X ~ N(3, 16)</div>
+      </div>
+
+      <h3>MGF derivation — Exponential(θ)</h3>
+      <div class="card">
+        <div class="formula">Mₓ(t) = ∫₀^∞ eᵗˣ · θe^(−θx) dx = θ∫₀^∞ e^(−(θ−t)x) dx
+       = θ · [−e^(−(θ−t)x)/(θ−t)]₀^∞ = θ/(θ−t),   t &lt; θ</div>
+        <div class="formula">Mₓ'(t) = θ/(θ−t)²  →  Mₓ'(0) = 1/θ = E(X)
+Mₓ''(t) = 2θ/(θ−t)³ →  Mₓ''(0) = 2/θ²
+Var(X) = 2/θ² − (1/θ)² = 1/θ²  ✓</div>
+      </div>
+
+      <h3>Bernoulli kth moment (from notes)</h3>
+      <div class="card">
+        <div class="formula">E(Xᵏ) = Σ xᵏP(X=x) = 0ᵏ·(1−p) + 1ᵏ·p = p    for any k ≥ 1</div>
+        <p>Var(X) = E(X²) − [E(X)]² = p − p² = p(1−p) ✓</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 7. PGF ═══════════════════════════════ -->
+    <div id="pgf" class="panel">
+      <h2>Probability Generating <span>Functions</span></h2>
+
+      <div class="card">
+        <h3>Definition</h3>
+        <div class="formula">Gₓ(t) = E(tˣ) = Σₓ₌₀^∞ tˣ P(X=x)</div>
+        <div class="note">PGFs are defined only for non-negative integer-valued random variables (discrete, x = 0,1,2,…)</div>
+      </div>
+
+      <h3>Properties &amp; How to Use</h3>
+      <div class="card">
+        <div class="formula">Gₓ(0) = P(X=0)                   [substitute t=0]
+Gₓ(1) = Σ P(X=x) = 1             [substitute t=1]
+Gₓ'(1) = E(X)                    [1st derivative at t=1]
+Gₓ''(1) = E(X(X−1)) = E(X²)−E(X) [2nd derivative at t=1]</div>
+        <div class="formula">Var(X) = Gₓ''(1) + Gₓ'(1) − [Gₓ'(1)]²</div>
+        <div class="formula">P(X=k) = Gₓ^(k)(0) / k!          [kth derivative at t=0, divided by k!]</div>
+      </div>
+
+      <h3>PGF of Key Distributions</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Distribution</th><th>PGF Gₓ(t)</th><th>Derivation hint</th></tr>
+        <tr><td><strong>Bernoulli(p)</strong></td><td>q + pt</td><td>t⁰·q + t¹·p</td></tr>
+        <tr><td><strong>Binomial(n,p)</strong></td><td>(q + pt)ⁿ</td><td>Product of n Bernoulli PGFs (independence)</td></tr>
+        <tr><td><strong>Poisson(λ)</strong></td><td>e^(λ(t−1))</td><td>Σ tᵏ·λᵏe⁻λ/k! = e⁻λ·e^(λt)</td></tr>
+        <tr><td><strong>Geometric(p)</strong></td><td>p / (1−qt),  |qt| &lt; 1</td><td>Geometric series Σ (qt)ˣ·p</td></tr>
+      </table></div>
+
+      <h3>Poisson PGF — Full Derivation (Group 4 Assignment)</h3>
+      <div class="card">
+        <div class="formula">Gₓ(t) = Σₖ₌₀^∞ tᵏ · λᵏe⁻λ/k!
+       = e⁻λ · Σₖ₌₀^∞ (λt)ᵏ/k!
+       = e⁻λ · e^(λt)
+       = e^(λ(t−1))  ✓</div>
+        <p><strong>Mean:</strong> Gₓ'(t) = λe^(λ(t−1)) → Gₓ'(1) = λ → E(X) = λ ✓</p>
+        <p><strong>Variance:</strong> Gₓ''(t) = λ²e^(λ(t−1)) → Gₓ''(1) = λ²</p>
+        <div class="formula">Var(X) = λ² + λ − λ² = λ  ✓</div>
+      </div>
+
+      <h3>Binomial PGF — Full Derivation (Group 4 Assignment)</h3>
+      <div class="card">
+        <div class="formula">Gₓ(t) = Σₓ₌₀ⁿ tˣ · C(n,x) pˣ qⁿ⁻ˣ
+       = Σₓ₌₀ⁿ C(n,x) (pt)ˣ qⁿ⁻ˣ
+       = (pt + q)ⁿ    [Binomial theorem]  ✓</div>
+        <p><strong>Mean:</strong> Gₓ'(t) = np(pt+q)^(n−1) → Gₓ'(1) = np → E(X) = np ✓</p>
+        <p><strong>Variance:</strong> Gₓ''(t) = n(n−1)p²(pt+q)^(n−2) → Gₓ''(1) = n(n−1)p²</p>
+        <div class="formula">Var(X) = n(n−1)p² + np − (np)² = np − np² = np(1−p) = npq  ✓</div>
+      </div>
+
+      <h3>Independence &amp; Sums</h3>
+      <div class="card">
+        <div class="formula">Z = X + Y,  X⊥Y  →  G_Z(t) = Gₓ(t) · Gᵧ(t)</div>
+        <div class="formula">Y = X₁ + X₂ + … + Xₙ  (iid)  →  Gᵧ(t) = [Gₓ(t)]ⁿ</div>
+        <div class="note">Uniqueness theorem: if Gₓ(t) = Gᵧ(t), then X and Y have the same distribution</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 8. JOINT DISTRIBUTIONS ═══════════════════════════════ -->
+    <div id="joint" class="panel">
+      <h2>Joint <span>Distributions</span></h2>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Discrete Joint PMF</h3>
+          <div class="formula">f(x,y) = P(X=x, Y=y)</div>
+          <p>Conditions:</p>
+          <div class="formula">f(x,y) ≥ 0    and    ΣΣ f(x,y) = 1</div>
+          <div class="formula">P[(X,Y)∈A] = Σ_{(x,y)∈A} f(x,y)</div>
+        </div>
+        <div class="card">
+          <h3>Continuous Joint PDF</h3>
+          <div class="formula">f(x,y) ≥ 0</div>
+          <div class="formula">∫∫ f(x,y) dxdy = 1</div>
+          <div class="formula">P(a&lt;x&lt;b, c&lt;y&lt;d) = ∫ₐᵇ∫_c^d f(x,y) dydx</div>
+          <div class="formula">P(X=x, Y=y) = 0    (continuous)</div>
+        </div>
+      </div>
+
+      <h3>Marginal Distributions</h3>
+      <div class="card">
+        <div class="formula">f_X(x) = Σ_y f(x,y)          [discrete — sum over y]
+f_X(x) = ∫ f(x,y) dy          [continuous — integrate over y]
+
+f_Y(y) = Σ_x f(x,y)           [discrete — sum over x]
+f_Y(y) = ∫ f(x,y) dx          [continuous — integrate over x]</div>
+        <div class="formula">F_X(x) = lim_{y→∞} F(x,y)    [marginal CDF from joint CDF]</div>
+      </div>
+
+      <h3>Joint CDF</h3>
+      <div class="card">
+        <div class="formula">F(x,y) = P(X≤x, Y≤y)</div>
+        <div class="formula">f(x,y) = ∂²F(x,y) / ∂x∂y    [recover pdf from joint CDF]</div>
+        <p>Boundary conditions: F(−∞, y) = F(x, −∞) = 0,  F(+∞, +∞) = 1</p>
+      </div>
+
+      <h3>Conditional Distributions</h3>
+      <div class="card">
+        <div class="formula">f_{X|Y}(x|y) = f(x,y) / f_Y(y),    provided f_Y(y) > 0</div>
+        <div class="note">Conditional pdf = joint pdf divided by the marginal of the conditioned variable</div>
+        <div class="formula">F_{X|Y}(x|y) = ∫₋∞ˣ f_{X|Y}(u|y) du    [conditional CDF]</div>
+      </div>
+
+      <h3>Independence of X and Y</h3>
+      <div class="card">
+        <div class="formula">X ⊥ Y  ⟺  f(x,y) = f_X(x) · f_Y(y)  for all x, y</div>
+        <div class="warn">⚠ Must show full factorisation, not just conditional form P(X|Y) = P(X)</div>
+      </div>
+
+      <h3>Conditional Expectation &amp; Variance</h3>
+      <div class="card">
+        <div class="formula">E(Y|x) = ∫ y · f_{Y|X}(y|x) dy    [continuous]
+E(Y|x) = Σ y · f_{Y|X}(y|x)  [discrete]</div>
+        <div class="formula">E[E(Y|X)] = E(Y)                    [Tower/Iterated Expectations]</div>
+        <div class="formula">Var(Y|x) = E(Y²|x) − [E(Y|x)]²</div>
+        <div class="formula">Var(Y) = E[Var(Y|X)] + Var[E(Y|X)]  [Eve's Law]</div>
+      </div>
+
+      <h3>Multivariate Extension (n variables)</h3>
+      <div class="card">
+        <div class="formula">f(x₁,…,xₙ) = P(X₁=x₁, …, Xₙ=xₙ)
+F(x₁,…,xₙ) = P(X₁≤x₁, …, Xₙ≤xₙ)
+f(x₁,…,xₙ) = ∂ⁿF / ∂x₁…∂xₙ    [continuous]</div>
+        <p>Marginalise by integrating/summing over all other variables:</p>
+        <div class="formula">f(x₁) = ∫∫ f(x₁,x₂,x₃) dx₂ dx₃</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 9. COVARIANCE & CORRELATION ═══════════════════════════════ -->
+    <div id="cov" class="panel">
+      <h2>Covariance <span>&amp; Correlation</span></h2>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Covariance</h3>
+          <div class="formula">Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]</div>
+          <div class="formula">Cov(X,Y) = E(XY) − E(X)·E(Y)</div>
+          <p>Can be any real number (−∞ to +∞)</p>
+          <p>Cov(X,X) = Var(X)</p>
+        </div>
+        <div class="card">
+          <h3>Correlation</h3>
+          <div class="formula">ρ(X,Y) = Cov(X,Y) / (σₓ · σᵧ)</div>
+          <p>Always: −1 ≤ ρ(X,Y) ≤ 1</p>
+          <p>ρ &gt; 0 → positively correlated</p>
+          <p>ρ &lt; 0 → negatively correlated</p>
+          <p>ρ = 0 → uncorrelated (but NOT necessarily independent)</p>
+        </div>
+      </div>
+
+      <h3>Key Properties</h3>
+      <div class="card">
+        <div class="formula">Cov(aX, bY) = ab · Cov(X,Y)</div>
+        <div class="formula">Var(X+Y) = Var(X) + Var(Y) + 2Cov(X,Y)</div>
+        <div class="formula">Var(aX + bY + c) = a²Var(X) + b²Var(Y) + 2ab·Cov(X,Y)</div>
+        <div class="formula">X,Y independent  →  Cov(X,Y) = 0  (converse is NOT always true)</div>
+        <div class="formula">Y = aX + b, a > 0  →  ρ = +1
+Y = aX + b, a < 0  →  ρ = −1</div>
+      </div>
+
+      <h3>E(XY) — Calculation Methods</h3>
+      <div class="card">
+        <div class="formula">E(XY) = ΣΣ xy·f(x,y)        [discrete]
+E(XY) = ∫∫ xy·f(x,y) dxdy  [continuous]</div>
+        <div class="formula">Cov(X,Y) = E(XY) − E(X)·E(Y)</div>
+      </div>
+
+      <h3>Step-by-Step Covariance Calculation</h3>
+      <div class="card">
+        <p>1. Find marginal f_X(x) → compute μₓ = E(X)</p>
+        <p>2. Find marginal f_Y(y) → compute μᵧ = E(Y)</p>
+        <p>3. Compute E(XY) via double integral/sum</p>
+        <p>4. Cov(X,Y) = E(XY) − μₓ · μᵧ</p>
+        <p>5. Compute E(X²), then Var(X) = E(X²) − μₓ²</p>
+        <p>6. Compute E(Y²), then Var(Y) = E(Y²) − μᵧ²</p>
+        <p>7. ρ = Cov(X,Y) / (σₓ · σᵧ)  where σ = √Var</p>
+      </div>
+
+      <h3>Worked Example — Covariance</h3>
+      <div class="card">
+        <p>f(x,y) = 2xy + 0.5, for 0 ≤ x,y ≤ 1</p>
+        <p>μₓ = ∫₀¹∫₀¹ x(2xy+0.5)dydx = ∫₀¹(x²+0.5x)dx = [x³/3+x²/4]₀¹ = 1/3+1/4 = 7/12</p>
+        <p>By symmetry, μᵧ = 7/12</p>
+        <p>E(XY) = ∫₀¹∫₀¹ xy(2xy+0.5)dydx = ∫₀¹∫₀¹(2x²y²+0.5xy)dydx</p>
+        <div class="formula">Cov(X,Y) = E(XY) − (7/12)² = 1/3 − 49/144 = 48/144 − 49/144 = −1/144 ≈ −0.0069</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ 10. ASSIGNMENT ═══════════════════════════════ -->
+    <div id="assign" class="panel">
+      <h2>Assignment <span>— Discussion Answers</span></h2>
+      <p style="color:var(--muted);margin-bottom:16px;font-size:13px">Discussion: 23–24 February 2026. Click each group to expand.</p>
+
+      <div class="assign-group" id="g1">
+        <div class="assign-group-header" onclick="toggleGroup('g1')">
+          <span class="assign-num">1</span>
+          <span class="assign-title">Probability distributions — pmf and pdf of 8 distributions</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p>A <strong>probability distribution</strong> describes how probability is spread over the values of a random variable. For discrete RVs the PMF gives exact point probabilities; for continuous RVs the PDF gives probability density (probabilities are areas under the curve, never point values).</p>
+          <div class="tbl-wrap"><table>
+            <tr><th>#</th><th>Name</th><th>Type</th><th>PMF / PDF</th><th>Support</th></tr>
+            <tr><td>1</td><td><strong>Bernoulli(p)</strong></td><td>Discrete</td><td>f(x) = pˣ(1−p)^(1−x)</td><td>x ∈ {0,1}</td></tr>
+            <tr><td>2</td><td><strong>Binomial(n,p)</strong></td><td>Discrete</td><td>f(x) = C(n,x) pˣ qⁿ⁻ˣ</td><td>x = 0,1,…,n</td></tr>
+            <tr><td>3</td><td><strong>Poisson(λ)</strong></td><td>Discrete</td><td>f(x) = λˣ e⁻λ / x!</td><td>x = 0,1,2,…</td></tr>
+            <tr><td>4</td><td><strong>Geometric(p)</strong></td><td>Discrete</td><td>f(x) = p(1−p)ˣ</td><td>x = 0,1,2,…</td></tr>
+            <tr><td>5</td><td><strong>Uniform U(a,b)</strong></td><td>Continuous</td><td>f(x) = 1/(b−a)</td><td>[a,b]</td></tr>
+            <tr><td>6</td><td><strong>Exponential(θ)</strong></td><td>Continuous</td><td>f(x) = θ e^(−θx)</td><td>x &gt; 0</td></tr>
+            <tr><td>7</td><td><strong>Normal N(μ,σ²)</strong></td><td>Continuous</td><td>f(x) = (1/σ√2π) e^(−(x−μ)²/2σ²)</td><td>ℝ</td></tr>
+            <tr><td>8</td><td><strong>Gamma(α,β)</strong></td><td>Continuous</td><td>f(x) = x^(α−1) e^(−x/β) / (βᵅΓ(α))</td><td>x &gt; 0</td></tr>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="assign-group collapsed" id="g2">
+        <div class="assign-group-header" onclick="toggleGroup('g2')">
+          <span class="assign-num">2</span>
+          <span class="assign-title">Moments and central moments</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p>The <strong>kth moment</strong> of X is aₖ = E(Xᵏ). The <strong>kth central moment</strong> is E[(X−μ)ᵏ].</p>
+          <ul>
+            <li>1st moment = E(X) = mean μ</li>
+            <li>2nd central moment = Var(X) = E[(X−μ)²]</li>
+            <li>3rd central moment → skewness (asymmetry)</li>
+            <li>4th central moment → kurtosis (tail heaviness)</li>
+          </ul>
+          <div class="formula">kth moment (discrete):    aₖ = Σᵢ xᵢᵏ f(xᵢ)
+kth moment (continuous): aₖ = ∫ xᵏ f(x) dx</div>
+          <p><strong>The 1st central moment is always 0:</strong></p>
+          <div class="formula">E[X−μ] = E(X) − μ = 0</div>
+          <p><strong>Bernoulli(p) kth moment:</strong></p>
+          <div class="formula">E(Xᵏ) = 0ᵏ·(1−p) + 1ᵏ·p = p    for any positive integer k</div>
+          <p><strong>Exponential(λ) 3rd moment:</strong></p>
+          <div class="formula">E(X³) = ∫₀^∞ x³ λe^(−λx) dx = 6/λ³    (by repeated integration by parts)</div>
+        </div>
+      </div>
+
+      <div class="assign-group collapsed" id="g3">
+        <div class="assign-group-header" onclick="toggleGroup('g3')">
+          <span class="assign-num">3</span>
+          <span class="assign-title">PGF — deriving mean, variance and probabilities</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p>The PGF is Gₓ(t) = E(tˣ) = Σ tˣP(X=x), defined for non-negative integer X.</p>
+          <p><strong>Deriving mean:</strong> Differentiate w.r.t. t, set t = 1:</p>
+          <div class="formula">Gₓ'(t) = Σ x·t^(x−1)·P(X=x)  →  Gₓ'(1) = Σ x·P(X=x) = E(X)</div>
+          <p><strong>Deriving variance:</strong></p>
+          <div class="formula">Gₓ''(1) = E(X(X−1))  →  Var(X) = Gₓ''(1) + Gₓ'(1) − [Gₓ'(1)]²</div>
+          <p><strong>Deriving probabilities:</strong></p>
+          <div class="formula">P(X=k) = Gₓ^(k)(0) / k!    [kth derivative of G evaluated at t=0, divided by k!]</div>
+          <p><strong>Example — Poisson(λ), find P(X=2):</strong></p>
+          <div class="formula">G(t) = e^(λ(t−1))
+G''(t) = λ²e^(λ(t−1))
+G''(0) = λ²e^(−λ)
+P(X=2) = G''(0)/2! = λ²e^(−λ)/2  ✓</div>
+        </div>
+      </div>
+
+      <div class="assign-group collapsed" id="g4">
+        <div class="assign-group-header" onclick="toggleGroup('g4')">
+          <span class="assign-num">4</span>
+          <span class="assign-title">PGF of Poisson and Binomial + mean/variance</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p><strong>Poisson(λ) — full derivation:</strong></p>
+          <div class="formula">Gₓ(t) = Σₖ₌₀^∞ tᵏ · λᵏe⁻λ/k!
+       = e⁻λ · Σₖ₌₀^∞ (λt)ᵏ/k!
+       = e⁻λ · e^(λt)
+       = e^(λ(t−1))  ✓</div>
+          <p>Mean: G'(t) = λe^(λ(t−1)) → G'(1) = λ = E(X) ✓</p>
+          <p>G''(t) = λ²e^(λ(t−1)) → G''(1) = λ²</p>
+          <div class="formula">Var(X) = λ² + λ − λ² = λ  ✓</div>
+          <p style="margin-top:12px"><strong>Binomial(n,p) — full derivation:</strong></p>
+          <div class="formula">Gₓ(t) = Σₓ₌₀ⁿ tˣ · C(n,x) pˣ qⁿ⁻ˣ
+       = Σₓ₌₀ⁿ C(n,x) (pt)ˣ q^(n−x)
+       = (pt + q)ⁿ    [Binomial theorem]  ✓</div>
+          <p>Mean: G'(t) = np(pt+q)^(n−1) → G'(1) = np = E(X) ✓</p>
+          <p>G''(t) = n(n−1)p²(pt+q)^(n−2) → G''(1) = n(n−1)p²</p>
+          <div class="formula">Var(X) = n(n−1)p² + np − (np)² = npq  ✓</div>
+        </div>
+      </div>
+
+      <div class="assign-group collapsed" id="g5">
+        <div class="assign-group-header" onclick="toggleGroup('g5')">
+          <span class="assign-num">5</span>
+          <span class="assign-title">MGF — deriving mean and variance</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p>The MGF is Mₓ(t) = E(eᵗˣ). The key idea: differentiate k times and set t = 0.</p>
+          <div class="formula">M^(n)_X(t) = d^n/dt^n E(eᵗˣ) = E(Xⁿ eᵗˣ)
+At t=0:  M^(n)_X(0) = E(Xⁿ)</div>
+          <p>So:</p>
+          <div class="formula">E(X)  = M'_X(0)           [differentiate once, set t=0]
+E(X²) = M''_X(0)          [differentiate twice, set t=0]
+Var(X) = M''_X(0) − [M'_X(0)]²</div>
+          <p><strong>Why does it work?</strong> Because eᵗˣ = Σₙ (tx)ⁿ/n! = Σₙ tⁿXⁿ/n!, so E(eᵗˣ) = Σₙ tⁿE(Xⁿ)/n! — the MGF is the moment generating power series. Differentiating n times at 0 picks out E(Xⁿ).</p>
+          <p><strong>Uniqueness:</strong> if Mₓ(t) = Mᵧ(t) for all t in some interval around 0, then X and Y have the same distribution. This lets us identify distributions from their MGF.</p>
+        </div>
+      </div>
+
+      <div class="assign-group collapsed" id="g6">
+        <div class="assign-group-header" onclick="toggleGroup('g6')">
+          <span class="assign-num">6</span>
+          <span class="assign-title">MGF of Exponential and Uniform — full derivations</span>
+          <span class="assign-toggle">▾</span>
+        </div>
+        <div class="assign-body">
+          <p><strong>Exponential(θ), θ &gt; 0:</strong></p>
+          <div class="formula">Mₓ(t) = ∫₀^∞ eᵗˣ · θe^(−θx) dx
+       = θ ∫₀^∞ e^(−(θ−t)x) dx
+       = θ · [−e^(−(θ−t)x)/(θ−t)]₀^∞
+       = θ/(θ−t),    t &lt; θ  ✓</div>
+          <div class="formula">M'_X(t) = θ/(θ−t)²   →  M'_X(0) = 1/θ = E(X)  ✓
+M''_X(t) = 2θ/(θ−t)³  →  M''_X(0) = 2/θ²
+Var(X) = 2/θ² − (1/θ)² = 1/θ²  ✓</div>
+          <p style="margin-top:12px"><strong>Uniform U(a,b):</strong></p>
+          <div class="formula">Mₓ(t) = ∫ₐᵇ eᵗˣ · 1/(b−a) dx
+       = 1/(b−a) · [eᵗˣ/t]ₐᵇ
+       = (eᵗᵇ − eᵗᵃ) / ((b−a)t),    t ≠ 0  ✓</div>
+          <p>For E(X): at t = 0 the formula is 0/0 — apply L'Hôpital's rule (differentiate numerator and denominator w.r.t. t):</p>
+          <div class="formula">lim_{t→0} (beᵗᵇ − aeᵗᵃ) / (b−a) = (b−a)/(b−a)... 
+→ E(X) = (a+b)/2  ✓</div>
+          <div class="formula">Var(X) = M''_X(0) − [M'_X(0)]² = (b−a)²/12  ✓</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const panels = ['sp','rv','disc','cts','ev','mom','pgf','joint','cov','assign'];
+  const labels = ['1. Probability Space','2. Random Variables','3. Discrete Dists','4. Continuous Dists','5. Expectation & Var','6. Moments & MGF','7. PGF','8. Joint Distributions','9. Covariance & Corr','✎ Assignment'];
+
+  const mobileTabs = document.getElementById('mobileTabs');
+  panels.forEach((id,i) => {
+    const t = document.createElement('div');
+    t.className = 'mobile-tab' + (i===0?' active':'');
+    t.textContent = labels[i];
+    t.onclick = () => show(id, i);
+    mobileTabs.appendChild(t);
+  });
+
+  function show(id, idx) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item')[idx].classList.add('active');
+    document.querySelectorAll('.mobile-tab')[idx].classList.add('active');
+  }
+
+  function toggleGroup(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+</script>
+</body>
+</html>
